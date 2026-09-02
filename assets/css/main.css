@@ -136,6 +136,9 @@ article .date {
   font-size: 0.8em;
   --text-color: rgba(255, 255, 255, 0.60);
 }
+article .emoji {
+  --text-color: rgb(255, 255, 255);
+}
 .schedule {
   margin-top: 0.8em;
   display: grid;
