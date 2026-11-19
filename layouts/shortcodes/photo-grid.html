@@ -1,0 +1,6 @@
+<div class="photo-grid">
+  {{range seq (len .Params)}}
+    {{$src := index $.Params (sub . 1)}}
+    {{with $.Page.Resources.GetMatch $src}}<figure><img src="{{.RelPermalink}}"></figure>{{end}}
+  {{end}}
+</div>
