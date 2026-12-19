@@ -6,8 +6,7 @@
 
 {{- $year := $targetDate.Year -}}
 {{- $month := printf "%02d" (int $targetDate.Month) -}}
-{{- $months := slice "" "Январь" "Февраль" "Март" "Апрель" "Май" "Июнь" "Июль" "Август" "Сентябрь" "Октябрь" "Ноябрь" "Декабрь" -}}
-{{- $monthName := printf "%s" (index $months (int $targetDate.Month)) -}}
+{{- $monthName := printf "%s" (index hugo.Data.month_names (int $targetDate.Month)) -}}
 {{- if not .Params.noYear}}
   {{ $monthName = printf "%s %d" $monthName $targetDate.Year }}
 {{- end -}}
