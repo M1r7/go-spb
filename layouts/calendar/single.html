@@ -1,8 +1,6 @@
 {{define "main"}}
 <div class="container">
   {{partial "calendar.html" .}}
-  <article>
-    {{.Content}}
-  </article>
+  {{partial "ical_link"}}
 </div>
 {{end}}

@@ -1,0 +1,15 @@
+{{define "main"}}
+<div class="container">
+{{- $year := .Slug -}}
+  <h1>Календарь мероприятий на {{.Slug}} год</h1>
+  <div class="calendar__year">
+{{- range $month := seq 1 12 -}}
+    <div>{{partial "calendar.html" (dict "Params" (dict
+      "targetMonth" (printf "%s-%02d-01" $year $month)
+      "noYear" true
+    ))}}</div>
+{{- end -}}
+  </div>
+  {{partial "ical_link"}}
+</div>
+{{end}}

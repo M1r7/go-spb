@@ -7,7 +7,10 @@
 {{- $year := $targetDate.Year -}}
 {{- $month := printf "%02d" (int $targetDate.Month) -}}
 {{- $months := slice "" "Январь" "Февраль" "Март" "Апрель" "Май" "Июнь" "Июль" "Август" "Сентябрь" "Октябрь" "Ноябрь" "Декабрь" -}}
-{{- $monthName := printf "%s %d" (index $months (int $targetDate.Month)) $targetDate.Year -}}
+{{- $monthName := printf "%s" (index $months (int $targetDate.Month)) -}}
+{{- if not .Params.noYear}}
+  {{ $monthName = printf "%s %d" $monthName $targetDate.Year }}
+{{- end -}}
 
 {{- $firstDay := time.AsTime (printf "%d-%s-01" $year $month) -}}
 {{- /* Monday-based offset: 0 = Mon, 1 = Tue, ..., 6 = Sun */ -}}
@@ -144,13 +147,4 @@
       </div>
     {{- end -}}
   </div>
-</div>
-<div class="calendar__ical">
-{{- $url := urls.Parse .Site.BaseURL -}}
-{{- $domain := $url.Host -}}
-{{- $ics := printf "webcal://%s/events/index.ics" $domain}}
-  Подписаться на календарь:
-  <a href="webcal://{{- $domain -}}/events/index.ics">Apple / Outlook</a>
-  |
-  <a href="https://calendar.google.com/render?cid={{ $ics | urlquery }}">Google календарь</a>
 </div>

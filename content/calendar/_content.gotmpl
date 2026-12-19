@@ -33,4 +33,17 @@
       )
     ) -}}
   {{- end -}}
+
+  {{- $.AddPage (dict
+    "kind" "page"
+    "title" (printf "Календарь на %d год" $year)
+    "path" $year
+    "slug" $year
+    "url" (printf "/calendar/%d" $year)
+    "section" "calendar"
+    "layout" "year"
+    "params" (dict
+      "css" (slice "css/calendar.css")
+    )
+  ) -}}
 {{- end -}}

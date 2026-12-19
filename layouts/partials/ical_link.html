@@ -1,0 +1,9 @@
+<div class="calendar__ical">
+{{- $url := urls.Parse .Site.BaseURL -}}
+{{- $domain := $url.Host -}}
+{{- $ics := printf "webcal://%s/events/index.ics" $domain}}
+  Подписаться на календарь:
+  <a href="webcal://{{- $domain -}}/events/index.ics">Apple / Outlook</a>
+  |
+  <a href="https://calendar.google.com/render?cid={{ $ics | urlquery }}">Google календарь</a>
+</div>
