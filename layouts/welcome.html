@@ -77,6 +77,6 @@
     </a>
   </div>
 </div>
-{{ range .Site.Data.welcome.links.countries }}-{{.}}-{{ end }}
+{{ range hugo.Data.welcome.links.countries }}-{{.}}-{{ end }}
 {{partial "fingerprint_js" (dict "src" "js/background.js" "defer" true)}}
 {{ end }}
