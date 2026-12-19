@@ -1,0 +1,44 @@
+{{- $domain := .Site.BaseURL | replaceRE "^https?://([^/:]+).*" "$1" -}}
+{{- if eq $domain "localhost" }}{{ $domain = "spbgo.ru" }}{{ end -}}
+
+{{- $lines := slice
+  "BEGIN:VCALENDAR"
+  "VERSION:2.0"
+  (printf "PRODID:-//%s//Events Calendar//RU" .Site.Title)
+  "CALSCALE:GREGORIAN"
+  "METHOD:PUBLISH"
+  (printf "X-WR-CALNAME:%s - %s" .Site.Title .Title)
+  "X-WR-TIMEZONE:Europe/Moscow"
+-}}
+
+{{- range .Pages -}}
+  {{- $start := .Date -}}
+  {{- $end := $start.AddDate 0 0 1 -}}
+  {{- with .Params.endDate -}}
+    {{- $end = (time.AsTime .).AddDate 0 0 1 -}}
+  {{- end -}}
+
+  {{- $title := .Title | replaceRE `([\\,;])` `\$1` | replaceRE `\r?\n` `\n` -}}
+
+  {{- $lines = $lines | append
+    "BEGIN:VEVENT"
+    (printf "UID:%s@%s" .File.UniqueID $domain)
+    (printf "DTSTAMP:%s" (now.UTC.Format "20060102T150405Z"))
+    (printf "DTSTART;VALUE=DATE:%s" ($start.Format "20060102"))
+    (printf "DTEND;VALUE=DATE:%s" ($end.Format "20060102"))
+    (printf "SUMMARY:%s" $title)
+  -}}
+
+  {{- with .Params.location -}}
+    {{- $loc := . | replaceRE `([\\,;])` `\$1` | replaceRE `\r?\n` `\n` -}}
+    {{- $lines = $lines | append (printf "LOCATION:%s" $loc) -}}
+  {{- end -}}
+
+  {{- $lines = $lines | append
+    (printf "URL:%s" .Permalink)
+    "END:VEVENT"
+  -}}
+{{- end -}}
+
+{{- $lines = $lines | append "END:VCALENDAR" -}}
+{{- delimit $lines "\r\n" | safeHTML -}}

@@ -1,0 +1,156 @@
+{{- /* 1. Target date & month boundaries */ -}}
+{{- $targetDate := now -}}
+{{- if .Params.targetMonth -}}
+  {{- $targetDate = time.AsTime .Params.targetMonth -}}
+{{- end -}}
+
+{{- $year := $targetDate.Year -}}
+{{- $month := printf "%02d" (int $targetDate.Month) -}}
+{{- $months := slice "" "Январь" "Февраль" "Март" "Апрель" "Май" "Июнь" "Июль" "Август" "Сентябрь" "Октябрь" "Ноябрь" "Декабрь" -}}
+{{- $monthName := printf "%s %d" (index $months (int $targetDate.Month)) $targetDate.Year -}}
+
+{{- $firstDay := time.AsTime (printf "%d-%s-01" $year $month) -}}
+{{- /* Monday-based offset: 0 = Mon, 1 = Tue, ..., 6 = Sun */ -}}
+{{- $startOffset := mod (add (int $firstDay.Weekday) 6) 7 -}}
+{{- $lastDay := ($firstDay.AddDate 0 1 0).AddDate 0 0 -1 -}}
+{{- $daysInMonth := $lastDay.Day -}}
+
+{{- /* 2. Collect events overlapping this month, sorted by startDate */ -}}
+{{- $monthStartStr := $firstDay.Format "2006-01-02" -}}
+{{- $monthEndStr := $lastDay.Format "2006-01-02" -}}
+{{- $rawEvents := slice -}}
+
+{{- range where site.RegularPages "Type" "events" -}}
+  {{- if .Date -}}
+    {{- $s := (time.AsTime .Date).Format "2006-01-02" -}}
+    {{- $e := $s -}}
+    {{- if .Params.endDate -}}
+      {{- $e = (time.AsTime .Params.endDate).Format "2006-01-02" -}}
+    {{- end -}}
+    {{- if and (le $s $monthEndStr) (ge $e $monthStartStr) -}}
+      {{- $rawEvents = $rawEvents | append (dict "page" . "start" $s "end" $e) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $monthEvents := sort $rawEvents "start" "asc" -}}
+
+{{- /* 3. Build week chunks */ -}}
+{{- $totalCells := add $startOffset $daysInMonth -}}
+{{- $numWeeks := int (math.Ceil (div (float $totalCells) 7.0)) -}}
+
+<div class="calendar__root">
+  <div class="calendar__header">
+    <span>{{- with .Params.prevMonthUrl -}}<a href="{{.}}">&larr;</a>{{- end -}}</span>
+    <strong>{{ $monthName }}</strong>
+    <span>{{- with .Params.nextMonthUrl -}}<a href="{{.}}">&rarr;</a>{{- end -}}</span>
+  </div>
+
+  <div class="calendar__weekdays">
+    <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="calendar__weekdays__day-off">Сб</div><div class="calendar__weekdays__day-off">Вс</div>
+  </div>
+
+  <div class="calendar__body">
+    {{- range $w := seq 0 (sub $numWeeks 1) -}}
+      {{- $weekStartOffset := sub (mul $w 7) $startOffset -}}
+      {{- $weekStartDate := $firstDay.AddDate 0 0 $weekStartOffset -}}
+      {{- $weekEndDate := $weekStartDate.AddDate 0 0 6 -}}
+      {{- $weekStartStr := $weekStartDate.Format "2006-01-02" -}}
+      {{- $weekEndStr := $weekEndDate.Format "2006-01-02" -}}
+
+      {{- $tracks := slice -}}
+      {{- $weekBars := slice -}}
+
+      {{- range $ev := $monthEvents -}}
+        {{- if and (le $ev.start $weekEndStr) (ge $ev.end $weekStartStr) -}}
+          {{- $clampedStart := cond (gt $ev.start $weekStartStr) $ev.start $weekStartStr -}}
+          {{- $clampedEnd := cond (lt $ev.end $weekEndStr) $ev.end $weekEndStr -}}
+
+          {{- /* Monday-based 1-indexed CSS Grid columns: 1 = Mon ... 7 = Sun */ -}}
+          {{- $startCol := add (mod (add (int (time.AsTime $clampedStart).Weekday) 6) 7) 1 -}}
+          {{- $endCol := add (mod (add (int (time.AsTime $clampedEnd).Weekday) 6) 7) 1 -}}
+          {{- $span := add (sub $endCol $startCol) 1 -}}
+
+          {{- $neededTokens := "" -}}
+          {{- range $c := seq $startCol $endCol -}}
+            {{- $neededTokens = printf "%s|%d|" $neededTokens $c -}}
+          {{- end -}}
+
+          {{- $assignedTrack := -1 -}}
+          {{- range $tIdx, $occupiedStr := $tracks -}}
+            {{- if eq $assignedTrack -1 -}}
+              {{- $collision := false -}}
+              {{- range $c := seq $startCol $endCol -}}
+                {{- $token := printf "|%d|" $c -}}
+                {{- if in $occupiedStr $token -}}
+                  {{- $collision = true -}}
+                {{- end -}}
+              {{- end -}}
+
+              {{- if not $collision -}}
+                {{- $assignedTrack = $tIdx -}}
+                {{- $updatedStr := printf "%s%s" $occupiedStr $neededTokens -}}
+                {{- $updatedTracks := slice -}}
+                {{- range $i, $tr := $tracks -}}
+                  {{- if eq $i $tIdx -}}
+                    {{- $updatedTracks = $updatedTracks | append $updatedStr -}}
+                  {{- else -}}
+                    {{- $updatedTracks = $updatedTracks | append $tr -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- $tracks = $updatedTracks -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+
+          {{- if eq $assignedTrack -1 -}}
+            {{- $assignedTrack = len $tracks -}}
+            {{- $tracks = $tracks | append $neededTokens -}}
+          {{- end -}}
+
+          {{- $continuesLeft := lt $ev.start $weekStartStr -}}
+          {{- $continuesRight := gt $ev.end $weekEndStr -}}
+
+          {{- $weekBars = $weekBars | append (dict
+            "page" $ev.page
+            "startCol" $startCol
+            "span" $span
+            "track" (add $assignedTrack 2)
+            "continuesLeft" $continuesLeft
+            "continuesRight" $continuesRight
+          ) -}}
+        {{- end -}}
+      {{- end -}}
+
+      <div class="calendar__week">
+        {{- range $dIdx := seq 0 6 -}}
+          {{- $cellDate := $weekStartDate.AddDate 0 0 $dIdx -}}
+          {{- $isCurrentMonth := eq $cellDate.Month $firstDay.Month -}}
+          {{- $isToday := and (eq now.Year $cellDate.Year) (eq now.Month $cellDate.Month) (eq now.Day $cellDate.Day) -}}
+
+          <div class="calendar__day-cell{{ if not $isCurrentMonth }} outside-month{{ end }}{{ if $isToday }} today{{ end }}"
+               style="grid-column: {{ add $dIdx 1 }}; grid-row: 1 / span {{ add (len $tracks) 2 }};">
+            <span class="calendar__day-number{{ if or (and (in (slice 0 6) $cellDate.Weekday) (not (in hugo.Data.workdays ($cellDate.Format "2006-01-02")))) (in hugo.Data.holidays ($cellDate.Format "2006-01-02"))}} calendar__day-number__day-off{{end}}">{{ $cellDate.Day }}</span>
+          </div>
+        {{- end -}}
+
+        {{- range $weekBars -}}
+          <a href="{{ .page.RelPermalink }}"
+             title="{{ .page.Title }}"
+             class="calendar__event-stripe{{ if .continuesLeft }} cont-left{{ end }}{{ if .continuesRight }} cont-right{{ end }}"
+             style="grid-column: {{ .startCol }} / span {{ .span }}; grid-row: {{ .track }};">
+            {{ .page.Title }}
+          </a>
+        {{- end -}}
+      </div>
+    {{- end -}}
+  </div>
+</div>
+<div class="calendar__ical">
+{{- $url := urls.Parse .Site.BaseURL -}}
+{{- $domain := $url.Host -}}
+{{- $ics := printf "webcal://%s/events/index.ics" $domain}}
+  Подписаться на календарь:
+  <a href="webcal://{{- $domain -}}/events/index.ics">Apple / Outlook</a>
+  |
+  <a href="https://calendar.google.com/render?cid={{ $ics | urlquery }}">Google календарь</a>
+</div>

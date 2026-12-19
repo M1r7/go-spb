@@ -1,0 +1,5 @@
+---
+title: "Мероприятия"
+outputs:
+  - Calendar
+---

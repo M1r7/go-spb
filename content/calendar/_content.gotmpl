@@ -1,0 +1,36 @@
+{{- $start := time.AsTime "2027-01-01" -}}
+{{- $end := time.AsTime "2027-12-01" -}}
+{{- $curso11r := $start -}}
+
+{{- range $year := seq 2027 2027 -}}
+  {{- range $month := seq 1 12 -}}
+    {{- $dateString := printf "%04d-%02d-01" (int $year) (int $month) -}}
+    {{- $date := time.AsTime $dateString -}}
+
+    {{- $slug := lower ($date.Format "2006_January") -}}
+    {{- $title := $date.Format "January 2006" -}}
+
+    {{- $prevUrl := "" -}}
+    {{- if gt $date.Unix $start.Unix -}}
+      {{- $prevUrl = printf "/calendar/%s/" (lower (($date.AddDate 0 -1 0).Format "2006_January")) -}}
+    {{- end -}}
+
+    {{- $nextUrl := "" -}}
+    {{- if lt $date.Unix $end.Unix -}}
+      {{- $nextUrl = printf "/calendar/%s/" (lower (($date.AddDate 0 1 0).Format "2006_January")) -}}
+    {{- end -}}
+
+    {{- $.AddPage (dict
+      "kind" "page"
+      "path" $slug
+      "title" $title
+      "url" (printf "/calendar/%s/" $slug)
+      "params" (dict
+        "targetMonth" ($date.Format "2006-01-02")
+        "prevMonthUrl" $prevUrl
+        "nextMonthUrl" $nextUrl
+        "css" (slice "css/calendar.css")
+      )
+    ) -}}
+  {{- end -}}
+{{- end -}}
