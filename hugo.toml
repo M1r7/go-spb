@@ -1,11 +1,23 @@
 baseURL = 'https://spb.gofederation.ru/'
+title = 'Го в Санкт-Петербурге'
+disableKinds = ["rss", "taxonomy"]
+
 [languages]
   [languages.ru_RU]
     languageCode = 'ru'
     languageName = 'Русский'
     weight = 1
-title = 'Го в Санкт-Петербурге'
-disableKinds = ["rss", "taxonomy"]
+
 [security]
   [security.funcs]
     getenv = ['^HUGO_']
+
+[outputFormats]
+  [outputFormats.REDIR]
+    baseName = "redirects"
+    isPlainText = true
+    mediatype = "text/plain"
+    notAlternative = true
+
+[outputs]
+  home = ["HTML", "REDIR"]

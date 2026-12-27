@@ -1,0 +1,15 @@
+{{- range hugo.Data.promo.qr -}}
+  {{- $params := slice -}}
+  {{- with .utm_source -}}{{ $params = $params | append (printf "utm_source=%s" (urlquery .)) }}{{ end -}}
+  {{- with .utm_medium -}}{{ $params = $params | append (printf "utm_medium=%s" (urlquery .)) }}{{ end -}}
+  {{- with .utm_campaign -}}{{ $params = $params | append (printf "utm_campaign=%s" (urlquery .)) }}{{ end -}}
+  {{- with .utm_content -}}{{ $params = $params | append (printf "utm_content=%s" (urlquery .)) }}{{ end -}}
+
+  {{- $dest := .target | relURL -}}
+  {{- if gt (len $params) 0 -}}
+    {{- $sep := cond (in $dest "?") "&" "?" -}}
+    {{- $dest = printf "%s%s%s" $dest $sep (delimit $params "&") -}}
+  {{- end -}}
+
+redir {{ .slug | relURL }} {{ $dest }} 302
+{{ end -}}

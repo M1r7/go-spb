@@ -1,0 +1,15 @@
+[[qr]]
+slug = "/_1"
+target = "/clubs/"
+utm_source = "flier"
+utm_medium = "qr"
+utm_campaign = "universal"
+utm_content = "original"
+
+[[qr]]
+slug = "/_2"
+target = "/clubs/"
+utm_source = "flier"
+utm_medium = "qr"
+utm_campaign = "universal"
+utm_content = "orient"
