@@ -4,8 +4,8 @@ disableKinds = ["rss", "taxonomy"]
 
 [languages]
   [languages.ru_RU]
-    languageCode = 'ru'
-    languageName = 'Русский'
+    locale = 'ru'
+    label = 'Русский'
     weight = 1
 
 [security]
